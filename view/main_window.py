@@ -1,6 +1,9 @@
+from PyQt5.QtPrintSupport import QPrinter
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
                              QFormLayout, QLabel, QLineEdit, QPushButton, 
-                             QTabWidget, QTextEdit, QScrollArea, QGroupBox, QComboBox, QGridLayout)
+                             QTabWidget, QTextEdit, QScrollArea, QGroupBox, 
+                             QComboBox, QGridLayout, QFileDialog, QMessageBox) # Añadido QFileDialog y QMessageBox
+from PyQt5.QtGui import QTextDocument # Añadido
 from PyQt5.QtCore import Qt
 from .plots import Canvas
 
@@ -105,6 +108,11 @@ class MainWindow(QMainWindow):
         btn.setStyleSheet("background-color: #007bff; color: white; font-weight: bold; padding: 10px;")
         btn.clicked.connect(self.on_calculate)
         main_form.addWidget(btn)
+
+        btn_pdf = QPushButton("EXPORTAR REPORTE PDF")
+        btn_pdf.setStyleSheet("background-color: #dc3545; color: white; font-weight: bold; padding: 10px; margin-top: 5px;")
+        btn_pdf.clicked.connect(self.on_export_pdf)
+        main_form.addWidget(btn_pdf)
 
         input_container.setLayout(main_form)
         input_scroll.setWidget(input_container)
@@ -211,3 +219,52 @@ class MainWindow(QMainWindow):
         
         # Actualizar gráficos
         self.canvas.plot_zapata(results)
+
+
+    def on_export_pdf(self):
+        # 1. Verificar si hay datos
+        html_content = self.html_view.toHtml()
+        if not html_content or len(html_content) < 100:
+            QMessageBox.warning(self, "Alerta", "Primero debe realizar un cálculo para exportar.")
+            return
+
+        # 2. Obtener imagen de los gráficos en base64
+        try:
+            img_data = self.canvas.get_plot_as_base64()
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"No se pudo capturar el gráfico: {e}")
+            return
+
+        # 3. Combinar HTML + Imagen
+        # Agregamos un salto de página CSS y la imagen
+        html_with_plot = html_content + f"""
+        <br><hr>
+        <div style="page-break-before: always; text-align: center;">
+            <h2>Gráficos Generados</h2>
+            <img src="data:image/png;base64,{img_data}" width="600">
+        </div>
+        """
+
+        # 4. Diálogo para guardar archivo
+        filename, _ = QFileDialog.getSaveFileName(self, "Guardar PDF", "Memoria_Calculo.pdf", "PDF Files (*.pdf)")
+        
+        if filename:
+            if not filename.endswith(".pdf"):
+                filename += ".pdf"
+                
+            # 5. Configurar Impresora PDF
+            printer = QPrinter(QPrinter.HighResolution)
+            printer.setOutputFormat(QPrinter.PdfFormat)
+            printer.setOutputFileName(filename)
+            printer.setPageSize(QPrinter.A4)
+            # Margenes (izq, top, der, bot, unidades)
+            printer.setPageMargins(10, 10, 10, 10, QPrinter.Millimeter) 
+
+            # 6. Renderizar HTML en un documento temporal y imprimir
+            doc = QTextDocument()
+            doc.setHtml(html_with_plot)
+            try:
+                doc.print_(printer)
+                QMessageBox.information(self, "Éxito", f"Reporte guardado correctamente en:\n{filename}")
+            except Exception as e:
+                QMessageBox.critical(self, "Error", f"Error al generar el PDF: {e}")

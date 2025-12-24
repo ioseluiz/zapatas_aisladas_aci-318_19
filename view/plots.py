@@ -3,6 +3,9 @@ from matplotlib.figure import Figure
 import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 
+import io
+import base64
+
 class Canvas(FigureCanvas):
     def __init__(self, parent=None, width=5, height=4, dpi=100):
         # constrained_layout ayuda a que los textos no se salgan
@@ -193,3 +196,14 @@ class Canvas(FigureCanvas):
         ax3.axis('off')
 
         self.draw()
+
+    def get_plot_as_base64(self):
+        """Captura la figura actual y la devuelve como string Base64 para HTML."""
+        buf = io.BytesIO()
+        # Guardamos la figura en el buffer de memoria como PNG
+        self.fig.savefig(buf, format='png', bbox_inches='tight', dpi=150)
+        buf.seek(0)
+        # Convertimos a base64
+        img_base64 = base64.b64encode(buf.getvalue()).decode('utf-8')
+        buf.close()
+        return img_base64

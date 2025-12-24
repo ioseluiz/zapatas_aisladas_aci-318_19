@@ -18,19 +18,25 @@ def generate_html(res):
     # --- Estilos CSS ---
     css = """
     <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #333; line-height: 1.5; }
-        h1 { color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
-        h2 { color: #fff; background-color: #2980b9; padding: 8px; margin-top: 25px; border-radius: 4px; font-size: 16px; }
-        h3 { color: #2980b9; margin-top: 20px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
-        .box { background: #f8f9fa; padding: 15px; border-left: 5px solid #bdc3c7; margin: 10px 0; }
+        /* Aumentamos la fuente base a 11pt para que sea legible en papel */
+        body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #333; line-height: 1.4; }
+        
+        h1 { color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 10px; font-size: 18pt; }
+        h2 { color: #fff; background-color: #2980b9; padding: 8px; margin-top: 20px; border-radius: 4px; font-size: 14pt; }
+        h3 { color: #2980b9; margin-top: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; font-size: 12pt; }
+        
+        .box { background: #f8f9fa; padding: 10px; border-left: 5px solid #bdc3c7; margin: 10px 0; }
         .result-box { background: #e8f8f5; padding: 10px; border: 1px solid #1abc9c; margin-top: 10px; font-weight: bold; }
-        .formula { font-family: 'Consolas', monospace; background: #eee; padding: 2px 5px; border-radius: 3px; color: #c0392b; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-        th { background: #ecf0f1; text-align: left; padding: 8px; border: 1px solid #bdc3c7; }
+        .formula { font-family: 'Consolas', monospace; background: #eee; padding: 2px 5px; border-radius: 3px; color: #c0392b; font-size: 10pt; }
+        
+        /* Ajustes específicos para Tablas */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10pt; }
+        th { background: #ecf0f1; text-align: left; padding: 8px; border: 1px solid #bdc3c7; font-weight: bold; }
         td { padding: 8px; border: 1px solid #bdc3c7; }
+        
         .ok { color: green; font-weight: bold; }
         .fail { color: red; font-weight: bold; }
-        .sub-val { font-size: 0.9em; color: #7f8c8d; }
+        .sub-val { font-size: 9pt; color: #7f8c8d; }
     </style>
     """
 
